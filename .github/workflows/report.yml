@@ -1,0 +1,44 @@
+name: report
+
+on:
+  pull_request:
+
+concurrency:
+  group: report-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    env:
+      HEAD_REF: ${{ github.event.pull_request.head.ref }}
+      SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - uses: oven-sh/setup-bun@v2
+
+      - run: bun install --frozen-lockfile
+
+      - run: bun run report
+
+      - name: Commit REPORT.md if it changed
+        run: |
+          git add REPORT.md
+          if git diff --cached --quiet; then
+            echo "REPORT.md is up to date"
+            exit 0
+          fi
+          if [ "$SAME_REPO" != "true" ]; then
+            echo "::error::REPORT.md is out of date and can't be pushed to a fork. Run 'bun run report' and commit the result."
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Regenerate REPORT.md"
+          git push origin "HEAD:refs/heads/$HEAD_REF"
