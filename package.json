@@ -1,0 +1,17 @@
+{
+  "name": "successful-failures",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "report": "bun run report.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "elm": "0.19.3-0",
+    "typescript": "^7.0.2"
+  },
+  "trustedDependencies": [
+    "elm"
+  ]
+}
