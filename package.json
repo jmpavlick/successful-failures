@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "postinstall": "bun run install-elm.ts",
     "report": "bun run report.ts"
   },
   "devDependencies": {
