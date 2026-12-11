@@ -1,0 +1,38 @@
+name: update-elm
+
+# Picks up refreshed pre-release Elm binaries (the 0.19.4 beta) and regenerates.
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-elm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: oven-sh/setup-bun@v2
+
+      - run: bun run update-elm
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - run: bun install --frozen-lockfile
+
+      - run: bun run gen
+
+      - name: Commit if anything changed
+        run: |
+          git add elm-checksums.json README.md report.json
+          if git diff --cached --quiet; then
+            echo "already up to date"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update Elm pre-release binaries and regenerate"
+          git push

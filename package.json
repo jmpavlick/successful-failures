@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "postinstall": "bun run install-elm.ts",
-    "gen": "bun run gen.ts"
+    "gen": "bun run gen.ts",
+    "update-elm": "bun run update-elm.ts"
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",

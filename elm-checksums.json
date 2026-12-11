@@ -1,0 +1,14 @@
+{
+  "0.19.3": {
+    "mac-arm": "a426e47d14cba0588aa81475adc32ba24bbf045209d0c560d0a89a5c4f3c34d0",
+    "mac-x64": "4a9c5578e53c4feb55b91c8ee9a0f46da9913414c6303d1c55add0d3abcd9921",
+    "linux-arm": "4d22c4d10f89e482d3554b7af4f6527f8a05e4d82648a07b23f1f211495b5d24",
+    "linux-x64": "d11702b31577ed8b720b9d81c52c8a19a52b72b1fcfadef0fcad92f21798c58a"
+  },
+  "0.19.4": {
+    "mac-arm": "e89cee00774ca0d0c2c682f82174afffeff437ebccb2da27f27a31b166e397e5",
+    "mac-x64": "a50797e88dbbfe9454987c28c3d4190932004cb2c4d0fcb4dccff5c839dc8578",
+    "linux-arm": "95ba6e13057df80974892bd44a926263601fbfafeb1861a56a456cf6393aa1f0",
+    "linux-x64": "f1358d8a618acb9d6e13343fdeb65941ac1153beebe353074a5e2d85b163f7b1"
+  }
+}
