@@ -97,20 +97,6 @@ const gather = (): Results => {
   return results;
 };
 
-const escape = (output: string): string =>
-  output
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll("|", "&#124;");
-
-const cell = (output: string | undefined): string =>
-  output === undefined
-    ? "_missing_"
-    : output === ""
-      ? "_compiled without errors_"
-      : `<pre>${escape(output).replaceAll("\n", "<br>")}</pre>`;
-
 // tsc prints each error on one very long line, and GitHub code blocks don't
 // wrap, so break at the last space before the limit.
 const wrap = (output: string, width = 120): string =>
@@ -129,12 +115,61 @@ const wrap = (output: string, width = 120): string =>
     })
     .join("\n");
 
-const block = (output: string | undefined): string =>
+const block = (output: string | undefined, lang = ""): string =>
   output === undefined
     ? "_missing_"
     : output === ""
       ? "_compiled without errors_"
-      : ["```", wrap(output), "```"].join("\n");
+      : ["```" + lang, output, "```"].join("\n");
+
+// Line diff via longest common subsequence; the outputs are a few dozen lines.
+const diff = (before: string, after: string): string => {
+  const a = before.split("\n");
+  const b = after.split("\n");
+  const lcs = Array.from({ length: a.length + 1 }, () =>
+    new Array<number>(b.length + 1).fill(0),
+  );
+  for (let i = a.length - 1; i >= 0; i--)
+    for (let j = b.length - 1; j >= 0; j--)
+      lcs[i]![j] =
+        a[i] === b[j]
+          ? lcs[i + 1]![j + 1]! + 1
+          : Math.max(lcs[i + 1]![j]!, lcs[i]![j + 1]!);
+  const lines: string[] = [];
+  let i = 0;
+  let j = 0;
+  while (i < a.length || j < b.length) {
+    if (i < a.length && j < b.length && a[i] === b[j]) {
+      lines.push(`  ${a[i]}`);
+      i++;
+      j++;
+    } else if (j >= b.length || (i < a.length && lcs[i + 1]![j]! >= lcs[i]![j + 1]!))
+      lines.push(`- ${a[i++]}`);
+    else lines.push(`+ ${b[j++]}`);
+  }
+  return lines.join("\n");
+};
+
+// One collapsed diff per pair of consecutive Elm versions.
+const elmDiffs = (elm: Record<ElmVersion, string> | undefined): string[] =>
+  elm === undefined
+    ? []
+    : elmVersions.slice(1).flatMap((version, index) => {
+        const previous = elmVersions[index]!;
+        const title = `Elm ${previous} → ${version}`;
+        return elm[previous] === elm[version]
+          ? [`_${title}: identical output_`]
+          : [
+              [
+                "<details>",
+                `<summary>${title}: diff</summary>`,
+                "",
+                block(diff(elm[previous], elm[version]), "diff"),
+                "",
+                "</details>",
+              ].join("\n"),
+            ];
+      });
 
 const prelude = `# successful-failures
 
@@ -152,15 +187,11 @@ const render = (results: Results): string =>
       ...Object.entries(instances).map(([instance, { elm, ts }]) =>
         [
           `### ${instance}`,
-          "",
-          `| ${elmVersions.map((v) => `Elm ${v}`).join(" | ")} |`,
-          `| ${elmVersions.map(() => "---").join(" | ")} |`,
-          `| ${elmVersions.map((v) => cell(elm?.[v])).join(" | ")} |`,
-          "",
+          ...elmDiffs(elm),
+          ...elmVersions.flatMap((v) => [`**Elm ${v}**`, block(elm?.[v])]),
           "**TypeScript**",
-          "",
-          block(ts),
-        ].join("\n"),
+          block(ts === undefined ? ts : wrap(ts)),
+        ].join("\n\n"),
       ),
     ]),
   ].join("\n\n") + "\n";
