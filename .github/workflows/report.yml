@@ -27,18 +27,18 @@ jobs:
 
       - run: bun run report
 
-      - name: Commit REPORT.md if it changed
+      - name: Commit the report if it changed
         run: |
-          git add REPORT.md
+          git add REPORT.md report.json
           if git diff --cached --quiet; then
-            echo "REPORT.md is up to date"
+            echo "report is up to date"
             exit 0
           fi
           if [ "$SAME_REPO" != "true" ]; then
-            echo "::error::REPORT.md is out of date and can't be pushed to a fork. Run 'bun run report' and commit the result."
+            echo "::error::The report is out of date and can't be pushed to a fork. Run 'bun run report' and commit the result."
             exit 1
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Regenerate REPORT.md"
+          git commit -m "Regenerate report"
           git push origin "HEAD:refs/heads/$HEAD_REF"
